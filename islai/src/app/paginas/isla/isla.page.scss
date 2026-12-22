@@ -1,0 +1,211 @@
+.fondo-isla {
+  --background: var(--fondo-oceano);
+}
+
+.recorrido-organico {
+  position: relative;
+  padding-left: 16px;
+  padding-bottom: 32px;
+}
+
+/* Camino vertical orgánico que conecta cada etapa dentro de la isla */
+.recorrido-organico::before {
+  content: '';
+  position: absolute;
+  top: 22px;
+  bottom: 40px;
+  left: 15px;
+  border-left: 3px dashed var(--borde-suave);
+}
+
+.estacion-isla {
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.marcador-estacion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  margin-left: -16px;
+}
+
+.punto-estacion {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  color: #ffffff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(15, 118, 110, 0.28);
+  z-index: 1;
+}
+
+.punto-actividades {
+  background: var(--ion-color-warning);
+}
+
+.nombre-estacion {
+  font-weight: 700;
+  color: var(--ion-color-primary);
+  font-size: 1.05em;
+}
+
+.tarjeta-organica,
+.tarjeta-actividad-flotante {
+  border-radius: 20px;
+  border: 1px solid var(--borde-suave);
+  margin: 0 0 14px 12px;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+}
+
+.tarjeta-actividad-flotante {
+  border-left: 5px solid var(--ion-color-tertiary);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 26px rgba(15, 23, 42, 0.11);
+  }
+}
+
+.tarjeta-foro {
+  border-left-color: var(--ion-color-secondary);
+}
+
+.tarjeta-evaluacion {
+  border-left-color: var(--ion-color-success);
+}
+
+.titulo-con-icono {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.12em;
+}
+
+.fila-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.resumen {
+  font-weight: 600;
+  color: var(--ion-color-primary);
+  margin-bottom: 14px;
+}
+
+.parrafo-leccion {
+  white-space: pre-line;
+  margin-bottom: 12px;
+}
+
+.consigna {
+  margin: 0 0 12px;
+  color: var(--texto-suave);
+}
+
+.bloque-recurso {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--borde-suave);
+  flex-wrap: wrap;
+}
+
+.info-recurso {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  flex: 1;
+}
+
+.icono-recurso {
+  font-size: 28px;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.texto-secundario {
+  margin: 4px 0 0;
+  color: var(--texto-suave);
+  font-size: 0.92em;
+}
+
+.lista-respuestas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.respuesta-foro {
+  padding: 10px 12px;
+  border-radius: 12px;
+  border-left: 3px solid var(--ion-color-secondary);
+  background: rgba(2, 132, 199, 0.06);
+
+  p {
+    margin: 6px 0 4px;
+  }
+}
+
+.respuesta-foro.es-docente {
+  border-left-color: var(--ion-color-tertiary);
+  background: rgba(124, 58, 237, 0.08);
+}
+
+.cabecera-respuesta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.fecha-respuesta {
+  font-size: 0.8em;
+  color: var(--texto-suave);
+}
+
+.caja-responder {
+  padding-top: 10px;
+  border-top: 1px dashed var(--borde-suave);
+}
+
+.comentario-docente {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(15, 118, 110, 0.08);
+}
+
+@media (max-width: 520px) {
+  .recorrido-organico {
+    padding-left: 10px;
+  }
+
+  .recorrido-organico::before {
+    left: 10px;
+  }
+
+  .marcador-estacion {
+    margin-left: -10px;
+  }
+
+  .tarjeta-organica,
+  .tarjeta-actividad-flotante {
+    margin-left: 6px;
+  }
+}

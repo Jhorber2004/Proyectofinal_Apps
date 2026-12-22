@@ -1,0 +1,19 @@
+.fondo-registro {
+  --background: var(--fondo-oceano);
+}
+
+.caja-registro {
+  max-width: 460px;
+  margin: 16px auto;
+}
+
+.tarjeta-registro {
+  border-radius: 18px;
+  border: 1px solid var(--borde-suave);
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+}
+
+.campo {
+  --background: transparent;
+  margin-bottom: 8px;
+}

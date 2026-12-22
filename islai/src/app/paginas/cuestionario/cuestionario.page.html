@@ -1,0 +1,153 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="isla ? '/isla/' + isla.id : '/mapa'"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Cuestionario</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="fondo-cuestionario ion-padding">
+  <main class="contenedor-centrado">
+    @if (isla) {
+      <ion-card class="tarjeta-cabecera">
+        <ion-card-header>
+          <ion-card-subtitle>Isla {{ isla.orden }} · Nota mínima: 7/10</ion-card-subtitle>
+          <ion-card-title>{{ isla.titulo }}</ion-card-title>
+        </ion-card-header>
+      </ion-card>
+    }
+
+    @if (preguntas.length === 0) {
+      <ion-card class="tarjeta-pregunta">
+        <ion-card-content>
+          Esta isla aún no tiene preguntas registradas.
+        </ion-card-content>
+      </ion-card>
+    } @else if (!enviado) {
+      @for (p of preguntas; track p.id; let i = $index) {
+        <ion-card class="tarjeta-pregunta">
+          <ion-card-header>
+            <div class="fila-tipo">
+              <ion-card-subtitle>Pregunta {{ i + 1 }} de {{ preguntas.length }}</ion-card-subtitle>
+              <ion-badge color="secondary">{{ etiquetaTipo(p.tipo) }}</ion-badge>
+            </div>
+            <ion-card-title class="enunciado">{{ p.enunciado }}</ion-card-title>
+          </ion-card-header>
+
+          <ion-card-content>
+            @if (p.tipo === 'opcion_multiple') {
+              <ion-radio-group [(ngModel)]="respuestas[p.id]" [name]="'pregunta-' + p.id">
+                <ion-item lines="none" class="opcion">
+                  <ion-radio value="A" justify="start" labelPlacement="end">A) {{ p.opcionA }}</ion-radio>
+                </ion-item>
+                <ion-item lines="none" class="opcion">
+                  <ion-radio value="B" justify="start" labelPlacement="end">B) {{ p.opcionB }}</ion-radio>
+                </ion-item>
+                <ion-item lines="none" class="opcion">
+                  <ion-radio value="C" justify="start" labelPlacement="end">C) {{ p.opcionC }}</ion-radio>
+                </ion-item>
+                <ion-item lines="none" class="opcion">
+                  <ion-radio value="D" justify="start" labelPlacement="end">D) {{ p.opcionD }}</ion-radio>
+                </ion-item>
+              </ion-radio-group>
+            } @else if (p.tipo === 'verdadero_falso') {
+              <ion-radio-group [(ngModel)]="respuestas[p.id]" [name]="'pregunta-' + p.id">
+                <ion-item lines="none" class="opcion">
+                  <ion-radio value="V" justify="start" labelPlacement="end">Verdadero</ion-radio>
+                </ion-item>
+                <ion-item lines="none" class="opcion">
+                  <ion-radio value="F" justify="start" labelPlacement="end">Falso</ion-radio>
+                </ion-item>
+              </ion-radio-group>
+            } @else {
+              <div class="lista-ordenar">
+                @for (paso of ordenes[p.id] || []; track paso.numeroCorrecto; let idx = $index) {
+                  <div class="item-ordenar">
+                    <span class="numero-orden">{{ idx + 1 }}</span>
+                    <span class="texto-orden">{{ paso.texto }}</span>
+                    <div class="controles-orden">
+                      <ion-button
+                        size="small"
+                        fill="outline"
+                        [disabled]="idx === 0"
+                        (click)="moverPaso(p.id, idx, -1)"
+                        aria-label="Subir paso"
+                      >
+                        <ion-icon slot="icon-only" [icon]="arrowUpOutline"></ion-icon>
+                      </ion-button>
+                      <ion-button
+                        size="small"
+                        fill="outline"
+                        [disabled]="idx === (ordenes[p.id]?.length || 1) - 1"
+                        (click)="moverPaso(p.id, idx, 1)"
+                        aria-label="Bajar paso"
+                      >
+                        <ion-icon slot="icon-only" [icon]="arrowDownOutline"></ion-icon>
+                      </ion-button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </ion-card-content>
+        </ion-card>
+      }
+
+      @if (error) {
+        <p class="mensaje-error">{{ error }}</p>
+      }
+
+      <ion-button
+        expand="block"
+        shape="round"
+        size="large"
+        color="success"
+        class="ion-margin-vertical"
+        (click)="enviar()"
+      >
+        <ion-icon slot="start" [icon]="checkmarkDoneOutline"></ion-icon>
+        Enviar respuestas
+      </ion-button>
+    } @else {
+      <ion-card class="tarjeta-resultado">
+        <ion-card-header>
+          <ion-card-title>Resultado del cuestionario</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="fila-puntaje">
+            <span class="nota-grande">{{ notaFinal }} / 10</span>
+            <ion-badge [color]="notaFinal >= 7 ? 'success' : 'danger'">
+              {{ notaFinal >= 7 ? 'Aprobado' : 'No aprobado' }}
+            </ion-badge>
+          </div>
+          <p>Acertaste {{ aciertos }} de {{ preguntas.length }} preguntas.</p>
+
+          @if (notaFinal >= 7) {
+            <p class="mensaje-exito">
+              Ya desbloqueaste la siguiente isla del mapa.
+            </p>
+          } @else {
+            <p class="mensaje-error">
+              Necesitas al menos 7/10 para desbloquear la siguiente isla. Repasa el contenido e
+              inténtalo de nuevo.
+            </p>
+          }
+
+          <div class="botones-resultado">
+            @if (notaFinal < 7) {
+              <ion-button fill="outline" shape="round" color="secondary" (click)="reiniciar()">
+                <ion-icon slot="start" [icon]="refreshOutline"></ion-icon>
+                Intentar otra vez
+              </ion-button>
+            }
+            <ion-button shape="round" color="primary" (click)="volverAlMapa()">
+              <ion-icon slot="start" [icon]="mapOutline"></ion-icon>
+              Volver al mapa
+            </ion-button>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+  </main>
+</ion-content>

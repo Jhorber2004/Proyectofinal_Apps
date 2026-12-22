@@ -1,0 +1,20 @@
+.fondo-login {
+  --background: var(--fondo-oceano);
+}
+
+.caja-login {
+  max-width: 420px;
+  margin: 40px auto 16px;
+}
+
+.tarjeta-acceso {
+  border-radius: 16px;
+  border: 1px solid var(--borde-suave);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.08);
+  margin: 0;
+}
+
+.campo {
+  --background: transparent;
+  margin-bottom: 10px;
+}

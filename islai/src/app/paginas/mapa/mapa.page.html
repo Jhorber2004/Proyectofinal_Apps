@@ -1,0 +1,63 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Curso de cómo manejas la inteligencia artificial</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="alternarTema()" aria-label="Cambiar modo claro u oscuro">
+        <ion-icon slot="icon-only" [icon]="contrastOutline"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" routerLink="/ajustes" aria-label="Ir a ajustes">
+        <ion-icon slot="icon-only" [icon]="settingsOutline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="fondo-mapa ion-padding">
+  <main class="contenedor-centrado">
+    <ion-card class="panel-progreso">
+      <ion-card-header>
+        <ion-card-subtitle>Curso de cómo manejas la inteligencia artificial</ion-card-subtitle>
+        <ion-card-title>Hola, {{ usuario?.nombre }}</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <div class="resumen-progreso">
+          <span>Avance del curso: {{ totalAprobadas }} de {{ islas.length }} islas</span>
+          <ion-badge color="primary">{{ (porcentajeProgreso * 100).toFixed(0) }}%</ion-badge>
+        </div>
+        <ion-progress-bar
+          [value]="porcentajeProgreso"
+          color="success"
+          class="barra-progreso"
+        ></ion-progress-bar>
+      </ion-card-content>
+    </ion-card>
+
+    @if (cursoCompletado) {
+      <ion-card class="tarjeta-certificado">
+        <ion-card-content class="contenido-certificado">
+          <ion-icon [icon]="ribbonOutline" class="icono-insignia"></ion-icon>
+          <div>
+            <h2>Insignia obtenida: Explorador de Agentes de IA</h2>
+            <p>
+              Felicitaciones, {{ usuario?.nombre }}. Completaste todas las islas y aprobaste la
+              prueba final del curso.
+            </p>
+          </div>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <section class="ruta-islas" aria-label="Ruta de islas del curso">
+      @for (isla of islas; track isla.id; let i = $index) {
+        <app-tarjeta-isla
+          [isla]="isla"
+          [desbloqueada]="estaDesbloqueada(i)"
+          [aprobada]="estaAprobada(isla.id)"
+          [mejorNota]="mejorNota(isla.id)"
+          [alineacion]="i % 2 === 0 ? 'izquierda' : 'derecha'"
+          (abrir)="abrirIsla($event)"
+        ></app-tarjeta-isla>
+      }
+    </section>
+  </main>
+</ion-content>

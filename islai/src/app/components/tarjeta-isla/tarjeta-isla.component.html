@@ -1,0 +1,54 @@
+<div class="fila-isla" [class.derecha]="alineacion === 'derecha'">
+  <ion-card
+    class="tarjeta-isla"
+    [class.bloqueada]="!desbloqueada"
+    [class.aprobada]="aprobada"
+  >
+    <div class="cabecera-isla">
+      <div class="circulo-icono" [class.icono-bloqueado]="!desbloqueada">
+        <ion-icon [icon]="desbloqueada ? obtenerIcono() : lockClosedOutline"></ion-icon>
+      </div>
+
+      <div class="badges-estado">
+        <ion-badge color="secondary">Isla {{ isla.orden }}</ion-badge>
+        @if (aprobada) {
+          <ion-badge color="success">Aprobada ({{ mejorNota }}/10)</ion-badge>
+        } @else if (desbloqueada) {
+          <ion-badge color="warning">Disponible</ion-badge>
+        } @else {
+          <ion-badge color="medium">Bloqueada</ion-badge>
+        }
+      </div>
+    </div>
+
+    <ion-card-header>
+      <ion-card-title>{{ isla.titulo }}</ion-card-title>
+      @if (mejorNota !== null && !aprobada) {
+        <ion-card-subtitle>Último intento: {{ mejorNota }}/10 (requiere 7/10)</ion-card-subtitle>
+      }
+    </ion-card-header>
+
+    <ion-card-content>
+      <p class="descripcion">{{ isla.descripcion }}</p>
+
+      @if (desbloqueada) {
+        <ion-button
+          shape="round"
+          [color]="aprobada ? 'success' : 'primary'"
+          (click)="entrar()"
+        >
+          {{ aprobada ? 'Repasar isla' : 'Entrar a la isla' }}
+          <ion-icon
+            slot="end"
+            [icon]="aprobada ? checkmarkCircleOutline : arrowForwardOutline"
+          ></ion-icon>
+        </ion-button>
+      } @else {
+        <ion-button shape="round" fill="outline" color="medium" [disabled]="true">
+          <ion-icon slot="start" [icon]="lockClosedOutline"></ion-icon>
+          Aprueba la isla anterior (7/10)
+        </ion-button>
+      }
+    </ion-card-content>
+  </ion-card>
+</div>

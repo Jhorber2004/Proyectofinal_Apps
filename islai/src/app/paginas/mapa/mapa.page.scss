@@ -1,0 +1,72 @@
+.fondo-mapa {
+  --background: var(--fondo-oceano);
+}
+
+.panel-progreso {
+  border-radius: 18px;
+  border: 1px solid var(--borde-suave);
+  margin: 0 0 20px;
+}
+
+.resumen-progreso {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.barra-progreso {
+  height: 10px;
+  border-radius: 999px;
+}
+
+.tarjeta-certificado {
+  border-radius: 18px;
+  border: 2px solid var(--ion-color-warning);
+  margin: 0 0 22px;
+}
+
+.contenido-certificado {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  h2 {
+    margin: 0 0 4px;
+    font-size: 1.15em;
+    font-weight: 700;
+    color: var(--ion-color-warning);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.icono-insignia {
+  font-size: 46px;
+  color: var(--ion-color-warning);
+  flex-shrink: 0;
+}
+
+.ruta-islas {
+  position: relative;
+  padding: 6px 0 28px;
+}
+
+/* Línea guía central que conecta visualmente las islas en zigzag */
+.ruta-islas::before {
+  content: '';
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 50%;
+  border-left: 3px dashed var(--borde-suave);
+  z-index: 0;
+}
+
+.ruta-islas app-tarjeta-isla {
+  position: relative;
+  z-index: 1;
+}

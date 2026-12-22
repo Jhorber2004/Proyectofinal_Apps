@@ -1,0 +1,256 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/mapa"></ion-back-button>
+    </ion-buttons>
+    <ion-title>{{ isla?.titulo || 'Isla' }}</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="fondo-isla ion-padding">
+  @if (isla) {
+    <main class="contenedor-centrado recorrido-organico">
+      <!-- ETAPA 1: LECTURA (TEXTO) -->
+      <section class="estacion-isla" aria-label="Lectura principal">
+        <div class="marcador-estacion">
+          <span class="punto-estacion">1</span>
+          <span class="nombre-estacion">Lectura de la isla</span>
+        </div>
+
+        <ion-card class="tarjeta-organica">
+          <ion-card-header>
+            <ion-card-subtitle>Isla {{ isla.orden }}</ion-card-subtitle>
+            <ion-card-title class="titulo-con-icono">
+              <ion-icon [icon]="bookOutline" color="primary"></ion-icon>
+              {{ isla.titulo }}
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <p class="resumen">{{ isla.descripcion }}</p>
+            @for (parrafo of parrafos(); track $index) {
+              <p class="parrafo-leccion">{{ parrafo }}</p>
+            }
+          </ion-card-content>
+        </ion-card>
+      </section>
+
+      <!-- ETAPA 2: VIDEOS -->
+      @if (videos.length > 0) {
+        <section class="estacion-isla" aria-label="Videos">
+          <div class="marcador-estacion">
+            <span class="punto-estacion">2</span>
+            <span class="nombre-estacion">Videos</span>
+          </div>
+
+          <ion-card class="tarjeta-organica">
+            <ion-card-content>
+              @for (video of videos; track video.id) {
+                <div class="bloque-recurso">
+                  <div class="info-recurso">
+                    <ion-icon
+                      [icon]="playCircleOutline"
+                      color="secondary"
+                      class="icono-recurso"
+                    ></ion-icon>
+                    <div>
+                      <strong>{{ video.titulo }}</strong>
+                      @if (video.descripcion) {
+                        <p class="texto-secundario">{{ video.descripcion }}</p>
+                      }
+                    </div>
+                  </div>
+                  <ion-button
+                    size="small"
+                    shape="round"
+                    fill="outline"
+                    color="secondary"
+                    (click)="abrirVideo(video.url)"
+                  >
+                    <ion-icon slot="start" [icon]="openOutline"></ion-icon>
+                    Ver video
+                  </ion-button>
+                </div>
+              }
+            </ion-card-content>
+          </ion-card>
+        </section>
+      }
+
+      <!-- ETAPA 3: DOCUMENTOS -->
+      @if (pdfs.length > 0) {
+        <section class="estacion-isla" aria-label="Documentos de estudio">
+          <div class="marcador-estacion">
+            <span class="punto-estacion">{{ videos.length > 0 ? 3 : 2 }}</span>
+            <span class="nombre-estacion">Documentos de estudio</span>
+          </div>
+
+          <ion-card class="tarjeta-organica">
+            <ion-card-content>
+              <ion-list>
+                @for (pdf of pdfs; track pdf.id) {
+                  <ion-item lines="full">
+                    <ion-icon slot="start" [icon]="documentTextOutline" color="primary"></ion-icon>
+                    <ion-label>{{ pdf.nombre }}</ion-label>
+                    <ion-button
+                      slot="end"
+                      size="small"
+                      fill="outline"
+                      color="primary"
+                      (click)="abrirDocumento(pdf)"
+                    >
+                      <ion-icon slot="start" [icon]="openOutline"></ion-icon>
+                      Abrir
+                    </ion-button>
+                  </ion-item>
+                }
+              </ion-list>
+            </ion-card-content>
+          </ion-card>
+        </section>
+      }
+
+      <!-- ETAPA FINAL: ACTIVIDADES DE ESTA ISLA (PRÁCTICAS, FOROS Y EVALUACIÓN) -->
+      <section class="estacion-isla estacion-final" aria-label="Actividades de la isla">
+        <div class="marcador-estacion">
+          <span class="punto-estacion punto-actividades">★</span>
+          <span class="nombre-estacion">Actividades de esta isla</span>
+        </div>
+
+        <!-- Actividades prácticas / retos / reflexiones -->
+        @for (act of actividades; track act.id) {
+          <ion-card class="tarjeta-actividad-flotante">
+            <ion-card-header>
+              <div class="fila-cabecera">
+                <ion-badge color="tertiary">{{ etiquetaActividad(act.tipo) }}</ion-badge>
+                @if (entregasPorActividad[act.id]) {
+                  <ion-badge color="success">Entregada</ion-badge>
+                }
+              </div>
+              <ion-card-title class="titulo-con-icono">
+                <ion-icon [icon]="createOutline" color="tertiary"></ion-icon>
+                {{ act.titulo }}
+              </ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <p class="consigna">{{ act.consigna }}</p>
+              <ion-textarea
+                label="Tu respuesta"
+                labelPlacement="stacked"
+                rows="3"
+                [(ngModel)]="respuestasActividad[act.id]"
+                placeholder="Escribe aquí el desarrollo de tu actividad..."
+              ></ion-textarea>
+              @if (avisoActividad[act.id]) {
+                <p class="mensaje-exito">{{ avisoActividad[act.id] }}</p>
+              }
+              <ion-button
+                size="small"
+                shape="round"
+                color="tertiary"
+                class="ion-margin-top"
+                (click)="guardarActividad(act.id)"
+              >
+                <ion-icon slot="start" [icon]="checkmarkCircleOutline"></ion-icon>
+                Guardar actividad
+              </ion-button>
+            </ion-card-content>
+          </ion-card>
+        }
+
+        <!-- Foros de discusión -->
+        @for (foro of foros; track foro.id) {
+          <ion-card class="tarjeta-actividad-flotante tarjeta-foro">
+            <ion-card-header>
+              <div class="fila-cabecera">
+                <ion-badge color="secondary">Foro</ion-badge>
+                <ion-card-subtitle>{{ foro.autorNombre }} · {{ foro.fecha }}</ion-card-subtitle>
+              </div>
+              <ion-card-title class="titulo-con-icono">
+                <ion-icon [icon]="chatbubbleEllipsesOutline" color="secondary"></ion-icon>
+                {{ foro.titulo }}
+              </ion-card-title>
+            </ion-card-header>
+            <ion-card-content>
+              <p class="consigna">{{ foro.descripcion }}</p>
+
+              <div class="lista-respuestas">
+                @for (msg of mensajesPorForo[foro.id] || []; track msg.id) {
+                  <div class="respuesta-foro" [class.es-docente]="msg.autorRol === 'docente'">
+                    <div class="cabecera-respuesta">
+                      <strong>{{ msg.autorNombre }}</strong>
+                      <ion-badge [color]="msg.autorRol === 'docente' ? 'tertiary' : 'medium'">
+                        {{ msg.autorRol === 'docente' ? 'Docente' : 'Estudiante' }}
+                      </ion-badge>
+                    </div>
+                    <p>{{ msg.mensaje }}</p>
+                    <span class="fecha-respuesta">{{ msg.fecha }}</span>
+                  </div>
+                }
+              </div>
+
+              <div class="caja-responder">
+                <ion-textarea
+                  label="Tu participación en el foro"
+                  labelPlacement="stacked"
+                  rows="2"
+                  [(ngModel)]="nuevoMensaje[foro.id]"
+                  placeholder="Comparte tu aporte..."
+                ></ion-textarea>
+                <ion-button
+                  size="small"
+                  shape="round"
+                  color="secondary"
+                  class="ion-margin-top"
+                  (click)="responderForo(foro.id)"
+                >
+                  <ion-icon slot="start" [icon]="sendOutline"></ion-icon>
+                  Publicar comentario
+                </ion-button>
+              </div>
+            </ion-card-content>
+          </ion-card>
+        }
+
+        <!-- Evaluación (Cuestionario o Prueba Final) -->
+        <ion-card class="tarjeta-actividad-flotante tarjeta-evaluacion">
+          <ion-card-header>
+            <div class="fila-cabecera">
+              <ion-badge [color]="esIslaFinal ? 'warning' : 'success'">
+                {{ esIslaFinal ? 'Prueba Final' : 'Cuestionario' }}
+              </ion-badge>
+              @if (ultimoIntento) {
+                <ion-badge [color]="ultimoIntento.nota >= 7 ? 'success' : 'danger'">
+                  Última nota: {{ ultimoIntento.nota }}/10
+                </ion-badge>
+              }
+            </div>
+            <ion-card-title>
+              {{ esIslaFinal ? 'Evaluación final del curso' : 'Comprueba lo aprendido' }}
+            </ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            @if (ultimoIntento?.comentarioDocente) {
+              <p class="comentario-docente">
+                <strong>Comentario docente:</strong> {{ ultimoIntento?.comentarioDocente }}
+              </p>
+            }
+
+            <ion-button
+              expand="block"
+              size="large"
+              shape="round"
+              [color]="esIslaFinal ? 'warning' : 'success'"
+              (click)="irAEvaluacion()"
+            >
+              <ion-icon
+                slot="start"
+                [icon]="esIslaFinal ? trophyOutline : helpCircleOutline"
+              ></ion-icon>
+              {{ esIslaFinal ? 'Ir a la Prueba Final' : 'Resolver cuestionario de esta isla' }}
+            </ion-button>
+          </ion-card-content>
+        </ion-card>
+      </section>
+    </main>
+  }
+</ion-content>

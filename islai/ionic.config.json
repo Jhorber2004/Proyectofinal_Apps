@@ -1,0 +1,7 @@
+{
+  "name": "islai",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

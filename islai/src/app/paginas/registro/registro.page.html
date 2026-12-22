@@ -1,0 +1,89 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/login"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Registro</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="fondo-registro ion-padding">
+  <main class="caja-registro">
+    <ion-card class="tarjeta-registro">
+      <ion-card-header>
+        <ion-card-title>Crear cuenta</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <form (ngSubmit)="registrar()">
+          <ion-item lines="full" class="campo">
+            <ion-input
+              label="Nombre completo"
+              labelPlacement="stacked"
+              placeholder="Nombre y apellido"
+              [(ngModel)]="nombre"
+              name="nombre"
+              required
+            ></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="campo">
+            <ion-input
+              label="Correo electrónico"
+              labelPlacement="stacked"
+              type="email"
+              placeholder="@correo.com"
+              [(ngModel)]="correo"
+              name="correo"
+              required
+            ></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="campo">
+            <ion-input
+              label="Contraseña"
+              labelPlacement="stacked"
+              type="password"
+              placeholder="Mínimo 4 caracteres"
+              [(ngModel)]="contrasena"
+              name="contrasena"
+              required
+            ></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="campo">
+            <ion-input
+              label="Repetir contraseña"
+              labelPlacement="stacked"
+              type="password"
+              placeholder="Repite la contraseña"
+              [(ngModel)]="confirmar"
+              name="confirmar"
+              required
+            ></ion-input>
+          </ion-item>
+
+          @if (error) {
+            <p class="mensaje-error">{{ error }}</p>
+          }
+
+          <ion-button
+            type="submit"
+            expand="block"
+            shape="round"
+            color="primary"
+            class="ion-margin-top"
+            [disabled]="guardando"
+          >
+            <ion-icon slot="start" [icon]="checkmarkCircleOutline"></ion-icon>
+            {{ guardando ? 'Registrando...' : 'Crear cuenta y entrar' }}
+          </ion-button>
+        </form>
+
+        <ion-button expand="block" fill="clear" routerLink="/login" class="ion-margin-top">
+          Volver al inicio de sesión
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </main>
+</ion-content>

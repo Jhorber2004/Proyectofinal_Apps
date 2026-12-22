@@ -1,0 +1,24 @@
+.fondo-ajustes {
+  --background: var(--fondo-oceano);
+}
+
+.tarjeta-ajustes {
+  border-radius: 16px;
+  border: 1px solid var(--borde-suave);
+  margin: 0 0 16px;
+}
+
+.boton-tema {
+  margin: 12px 0;
+}
+
+.vista-previa {
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--borde-suave);
+
+  p {
+    margin: 6px 0 0;
+  }
+}

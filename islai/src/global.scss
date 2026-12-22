@@ -1,0 +1,78 @@
+/* Estilos globales de IslAI */
+
+/* Core CSS de Ionic */
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/display.css';
+
+/* Utilidades de Ionic */
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/float-elements.css';
+@import '@ionic/angular/css/text-alignment.css';
+@import '@ionic/angular/css/text-transformation.css';
+@import '@ionic/angular/css/flex-utils.css';
+
+/* Modo oscuro controlado por clase (.ion-palette-dark) para cambiarlo con un botón */
+@import '@ionic/angular/css/palettes/dark.class.css';
+
+:root {
+  --tamano-letra-app: 16px;
+  --tipo-letra-app: 'Segoe UI', Roboto, Arial, sans-serif;
+  --fondo-oceano: linear-gradient(180deg, #e0f2fe 0%, #f0fdfa 55%, #fefce8 100%);
+  --superficie-tarjeta: #ffffff;
+  --borde-suave: rgba(15, 118, 110, 0.18);
+  --texto-suave: #475569;
+}
+
+.ion-palette-dark {
+  --fondo-oceano: linear-gradient(180deg, #0b192c 0%, #0f2933 60%, #111827 100%);
+  --superficie-tarjeta: #1e293b;
+  --borde-suave: rgba(45, 212, 191, 0.28);
+  --texto-suave: #cbd5e1;
+}
+
+body,
+ion-app,
+ion-content,
+ion-card,
+ion-item,
+ion-label,
+ion-button,
+ion-input,
+ion-textarea,
+ion-select,
+p,
+li {
+  font-family: var(--tipo-letra-app);
+}
+
+ion-content {
+  font-size: var(--tamano-letra-app);
+}
+
+ion-content p,
+ion-content li,
+ion-card-content {
+  font-size: var(--tamano-letra-app);
+  line-height: 1.55;
+}
+
+.contenedor-centrado {
+  max-width: 820px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.mensaje-error {
+  color: var(--ion-color-danger);
+  font-size: 0.92em;
+  margin: 8px 0;
+}
+
+.mensaje-exito {
+  color: var(--ion-color-success);
+  font-size: 0.92em;
+  margin: 8px 0;
+}

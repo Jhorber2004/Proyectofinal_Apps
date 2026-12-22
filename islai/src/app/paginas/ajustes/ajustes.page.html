@@ -1,0 +1,101 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="rutaVolver"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Ajustes de interfaz</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="fondo-ajustes ion-padding">
+  <main class="contenedor-centrado">
+    @if (usuario) {
+      <ion-card class="tarjeta-ajustes">
+        <ion-card-header>
+          <ion-card-subtitle>Sesión activa en este dispositivo</ion-card-subtitle>
+          <ion-card-title>{{ usuario.nombre }}</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <p><strong>Correo:</strong> {{ usuario.correo }}</p>
+          <p><strong>Rol:</strong> {{ usuario.rol === 'docente' ? 'Docente' : 'Estudiante' }}</p>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <ion-card class="tarjeta-ajustes">
+      <ion-card-header>
+        <ion-card-title>Personaliza tu interfaz</ion-card-title>
+        <ion-card-subtitle>Tus preferencias se guardan en SQLite</ion-card-subtitle>
+      </ion-card-header>
+      <ion-card-content>
+        <ion-item lines="full">
+          <ion-toggle [(ngModel)]="modoOscuro" (ionChange)="actualizar()">
+            Modo oscuro
+          </ion-toggle>
+        </ion-item>
+
+        <div class="boton-tema">
+          <ion-button
+            expand="block"
+            fill="outline"
+            shape="round"
+            color="secondary"
+            (click)="botonAlternarTema()"
+          >
+            <ion-icon slot="start" [icon]="contrastOutline"></ion-icon>
+            Cambiar a modo {{ modoOscuro ? 'claro' : 'oscuro' }}
+          </ion-button>
+        </div>
+
+        <ion-item lines="full">
+          <ion-select
+            label="Tamaño de letra"
+            labelPlacement="stacked"
+            [(ngModel)]="tamanoLetra"
+            (ionChange)="actualizar()"
+          >
+            <ion-select-option value="pequena">Pequeña</ion-select-option>
+            <ion-select-option value="normal">Normal</ion-select-option>
+            <ion-select-option value="grande">Grande</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        <ion-item lines="none">
+          <ion-select
+            label="Estilo de letra"
+            labelPlacement="stacked"
+            [(ngModel)]="tipoLetra"
+            (ionChange)="actualizar()"
+          >
+            <ion-select-option value="sans">Moderna (Sans-Serif)</ion-select-option>
+            <ion-select-option value="serif">Clásica (Serif / Georgia)</ion-select-option>
+            <ion-select-option value="mono">Código (Monospace / Consolas)</ion-select-option>
+          </ion-select>
+        </ion-item>
+
+        @if (guardado) {
+          <p class="mensaje-exito">Preferencias guardadas correctamente.</p>
+        }
+
+        <section class="vista-previa">
+          <ion-label><strong>Vista previa del texto:</strong></ion-label>
+          <p>
+            Aprende a usar agentes de inteligencia artificial como Antigravity, Codex y Claude Code
+            para potenciar tus estudios.
+          </p>
+        </section>
+      </ion-card-content>
+    </ion-card>
+
+    <ion-button
+      expand="block"
+      shape="round"
+      color="danger"
+      class="ion-margin-top"
+      (click)="cerrarSesion()"
+    >
+      <ion-icon slot="start" [icon]="logOutOutline"></ion-icon>
+      Cerrar sesión
+    </ion-button>
+  </main>
+</ion-content>

@@ -1,0 +1,76 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Curso de cómo manejas la inteligencia artificial</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="cambiarTema()" aria-label="Cambiar modo claro u oscuro">
+        <ion-icon slot="icon-only" [icon]="contrastOutline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="fondo-login ion-padding">
+  <main class="caja-login">
+    <ion-card class="tarjeta-acceso">
+      <ion-card-header>
+        <ion-card-title>Iniciar sesión</ion-card-title>
+      </ion-card-header>
+
+      <ion-card-content>
+        <form (ngSubmit)="ingresar()">
+          <ion-item lines="full" class="campo">
+            <ion-input
+              label="Correo electrónico"
+              labelPlacement="stacked"
+              type="email"
+              placeholder="Ingresa tu correo"
+              [(ngModel)]="correo"
+              name="correo"
+              required
+            ></ion-input>
+          </ion-item>
+
+          <ion-item lines="full" class="campo">
+            <ion-input
+              label="Contraseña"
+              labelPlacement="stacked"
+              type="password"
+              placeholder="Ingresa tu contraseña"
+              [(ngModel)]="contrasena"
+              name="contrasena"
+              required
+            ></ion-input>
+          </ion-item>
+
+          @if (error) {
+            <p class="mensaje-error">{{ error }}</p>
+          }
+
+          <ion-button
+            type="submit"
+            expand="block"
+            shape="round"
+            color="primary"
+            class="ion-margin-top"
+            [disabled]="cargando"
+          >
+            <ion-icon slot="start" [icon]="logInOutline"></ion-icon>
+            {{ cargando ? 'Ingresando...' : 'Entrar' }}
+          </ion-button>
+        </form>
+
+        <ion-button
+          expand="block"
+          fill="outline"
+          shape="round"
+          color="secondary"
+          routerLink="/registro"
+          class="ion-margin-top"
+        >
+          <ion-icon slot="start" [icon]="personAddOutline"></ion-icon>
+          Registrarse
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  </main>
+</ion-content>

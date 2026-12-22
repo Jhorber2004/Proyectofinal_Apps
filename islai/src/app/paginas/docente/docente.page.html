@@ -1,0 +1,719 @@
+<ion-header>
+  <ion-toolbar color="primary">
+    <ion-title>Aula Virtual - Panel Docente</ion-title>
+    <ion-buttons slot="end">
+      <ion-button fill="clear" (click)="alternarTema()" aria-label="Cambiar tema">
+        <ion-icon slot="icon-only" [icon]="contrastOutline"></ion-icon>
+      </ion-button>
+      <ion-button fill="clear" routerLink="/ajustes" aria-label="Ajustes">
+        <ion-icon slot="icon-only" [icon]="settingsOutline"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="fondo-docente ion-padding">
+  <main class="contenedor-centrado">
+    <section class="cabecera-aula">
+      <p class="saludo">Docente: <strong>{{ usuario?.nombre }}</strong></p>
+
+      <div class="grid-resumen">
+        <div class="stat-card">
+          <ion-icon [icon]="layersOutline" color="primary"></ion-icon>
+          <span class="stat-valor">{{ islas.length }}</span>
+          <span class="stat-etiqueta">Islas</span>
+        </div>
+        <div class="stat-card">
+          <ion-icon [icon]="peopleOutline" color="secondary"></ion-icon>
+          <span class="stat-valor">{{ estudiantes.length }}</span>
+          <span class="stat-etiqueta">Estudiantes</span>
+        </div>
+        <div class="stat-card">
+          <ion-icon [icon]="folderOpenOutline" color="tertiary"></ion-icon>
+          <span class="stat-valor">{{ totalRecursos }}</span>
+          <span class="stat-etiqueta">Recursos</span>
+        </div>
+        <div class="stat-card">
+          <ion-icon [icon]="ribbonOutline" color="success"></ion-icon>
+          <span class="stat-valor">{{ intentos.length }}</span>
+          <span class="stat-etiqueta">Entregas</span>
+        </div>
+      </div>
+    </section>
+
+    @if (mensaje) {
+      <p class="banner-aviso">{{ mensaje }}</p>
+    }
+
+    <ion-segment [(ngModel)]="pestana" scrollable="true" class="segmento-docente">
+      <ion-segment-button value="islas">
+        <ion-label>Islas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="contenido">
+        <ion-label>Contenido</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="foros">
+        <ion-label>Foros</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="preguntas">
+        <ion-label>Preguntas</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="notas">
+        <ion-label>Notas</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+
+    <!-- 1. PESTAÑA DE ISLAS -->
+    @if (pestana === 'islas') {
+      @if (mostrarFormIsla) {
+        <ion-card class="tarjeta-panel">
+          <ion-card-header>
+            <ion-card-title>{{ islaEditandoId ? 'Editar isla' : 'Nueva isla' }}</ion-card-title>
+          </ion-card-header>
+          <ion-card-content>
+            <ion-item>
+              <ion-input
+                label="Título"
+                labelPlacement="stacked"
+                [(ngModel)]="islaForm.titulo"
+                placeholder="Nombre de la unidad"
+              ></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input
+                label="Descripción corta"
+                labelPlacement="stacked"
+                [(ngModel)]="islaForm.descripcion"
+                placeholder="Resumen breve"
+              ></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-textarea
+                label="Texto de la lección"
+                labelPlacement="stacked"
+                rows="5"
+                [(ngModel)]="islaForm.contenido"
+              ></ion-textarea>
+            </ion-item>
+            <ion-item>
+              <ion-input
+                label="Orden en el mapa"
+                labelPlacement="stacked"
+                type="number"
+                [(ngModel)]="islaForm.orden"
+              ></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-select label="Ícono" labelPlacement="stacked" [(ngModel)]="islaForm.icono">
+                <ion-select-option value="compass-outline">Brújula</ion-select-option>
+                <ion-select-option value="chatbubbles-outline">Diálogo</ion-select-option>
+                <ion-select-option value="rocket-outline">Cohete</ion-select-option>
+                <ion-select-option value="hardware-chip-outline">Chip</ion-select-option>
+                <ion-select-option value="book-outline">Libro</ion-select-option>
+                <ion-select-option value="trophy-outline">Trofeo</ion-select-option>
+              </ion-select>
+            </ion-item>
+
+            <div class="fila-botones">
+              <ion-button shape="round" color="success" (click)="guardarIsla()">
+                <ion-icon slot="start" [icon]="saveOutline"></ion-icon>
+                Guardar isla
+              </ion-button>
+              <ion-button fill="outline" color="medium" (click)="mostrarFormIsla = false">
+                Cancelar
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      }
+
+      <ion-card class="tarjeta-panel">
+        <ion-card-header>
+          <ion-card-title>Islas del curso ({{ islas.length }})</ion-card-title>
+          <ion-card-subtitle>Unidades visibles en el mapa del estudiante</ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            @for (isla of islas; track isla.id) {
+              <ion-item>
+                <ion-label>
+                  <h3>Isla {{ isla.orden }}: {{ isla.titulo }}</h3>
+                  <p>{{ isla.descripcion }}</p>
+                </ion-label>
+                <ion-button
+                  slot="end"
+                  size="small"
+                  fill="outline"
+                  color="secondary"
+                  (click)="editarIsla(isla)"
+                  aria-label="Editar isla"
+                >
+                  <ion-icon slot="icon-only" [icon]="createOutline"></ion-icon>
+                </ion-button>
+                <ion-button
+                  slot="end"
+                  size="small"
+                  fill="outline"
+                  color="danger"
+                  (click)="eliminarIsla(isla.id)"
+                  aria-label="Eliminar isla"
+                >
+                  <ion-icon slot="icon-only" [icon]="trashOutline"></ion-icon>
+                </ion-button>
+              </ion-item>
+            }
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- 2. PESTAÑA DE CONTENIDO (TEXTO, VIDEOS, DOCUMENTOS) -->
+    @if (pestana === 'contenido') {
+      <ion-card class="tarjeta-panel">
+        <ion-card-content>
+          <ion-item lines="none">
+            <ion-select
+              label="Seleccionar isla"
+              labelPlacement="stacked"
+              [(ngModel)]="islaContenidoId"
+              (ionChange)="cargarContenidoIsla()"
+            >
+              @for (isla of islas; track isla.id) {
+                <ion-select-option [value]="isla.id">
+                  Isla {{ isla.orden }}: {{ isla.titulo }}
+                </ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Texto de la unidad -->
+      <ion-card class="tarjeta-panel">
+        <ion-card-header>
+          <ion-card-title>Texto de la unidad</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-textarea
+            label="Contenido de lectura"
+            labelPlacement="stacked"
+            rows="6"
+            [(ngModel)]="textoUnidad"
+          ></ion-textarea>
+          <ion-button
+            size="small"
+            shape="round"
+            color="primary"
+            class="ion-margin-top"
+            (click)="guardarTextoUnidad()"
+          >
+            <ion-icon slot="start" [icon]="saveOutline"></ion-icon>
+            Guardar texto
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Videos -->
+      <ion-card class="tarjeta-panel">
+        <ion-card-header>
+          <ion-card-title>Videos ({{ videos.length }})</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item>
+            <ion-input
+              label="Título del video"
+              labelPlacement="stacked"
+              [(ngModel)]="nuevoVideo.titulo"
+            ></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input
+              label="Enlace (URL)"
+              labelPlacement="stacked"
+              type="url"
+              placeholder="https://..."
+              [(ngModel)]="nuevoVideo.url"
+            ></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-input
+              label="Descripción breve"
+              labelPlacement="stacked"
+              [(ngModel)]="nuevoVideo.descripcion"
+            ></ion-input>
+          </ion-item>
+
+          <ion-button
+            size="small"
+            shape="round"
+            color="secondary"
+            class="ion-margin-top"
+            (click)="agregarVideo()"
+          >
+            <ion-icon slot="start" [icon]="addOutline"></ion-icon>
+            Añadir video
+          </ion-button>
+
+          @if (videos.length > 0) {
+            <ion-list class="ion-margin-top">
+              @for (video of videos; track video.id) {
+                <ion-item>
+                  <ion-icon slot="start" [icon]="playCircleOutline" color="secondary"></ion-icon>
+                  <ion-label>
+                    <h3>{{ video.titulo }}</h3>
+                    <p>{{ video.url }}</p>
+                  </ion-label>
+                  <ion-button slot="end" size="small" fill="outline" (click)="abrirVideo(video.url)">
+                    <ion-icon slot="icon-only" [icon]="openOutline"></ion-icon>
+                  </ion-button>
+                  <ion-button
+                    slot="end"
+                    size="small"
+                    fill="clear"
+                    color="danger"
+                    (click)="eliminarVideo(video.id)"
+                  >
+                    <ion-icon slot="icon-only" [icon]="trashOutline"></ion-icon>
+                  </ion-button>
+                </ion-item>
+              }
+            </ion-list>
+          }
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Documentos -->
+      <ion-card class="tarjeta-panel">
+        <ion-card-header>
+          <ion-card-title>Documentos ({{ pdfs.length }})</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="caja-archivo">
+            <label for="archivoDoc">Subir documento (PDF, Word o texto):</label>
+            <input
+              id="archivoDoc"
+              type="file"
+              accept=".pdf,.doc,.docx,.txt,application/pdf"
+              (change)="subirDocumento($event)"
+            />
+          </div>
+
+          <ion-list>
+            @for (pdf of pdfs; track pdf.id) {
+              <ion-item>
+                <ion-icon slot="start" [icon]="documentTextOutline" color="primary"></ion-icon>
+                <ion-label>{{ pdf.nombre }}</ion-label>
+                <ion-button slot="end" size="small" fill="outline" (click)="abrirDocumento(pdf)">
+                  <ion-icon slot="icon-only" [icon]="openOutline"></ion-icon>
+                </ion-button>
+                <ion-button
+                  slot="end"
+                  size="small"
+                  fill="clear"
+                  color="danger"
+                  (click)="eliminarDocumento(pdf.id)"
+                >
+                  <ion-icon slot="icon-only" [icon]="trashOutline"></ion-icon>
+                </ion-button>
+              </ion-item>
+            }
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Actividades prácticas de la isla -->
+      <ion-card class="tarjeta-panel">
+        <ion-card-header>
+          <ion-card-title>Actividades prácticas ({{ actividades.length }})</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item>
+            <ion-select label="Tipo" labelPlacement="stacked" [(ngModel)]="nuevaActividad.tipo">
+              <ion-select-option value="practica">Práctica</ion-select-option>
+              <ion-select-option value="reto">Reto</ion-select-option>
+              <ion-select-option value="reflexion">Reflexión</ion-select-option>
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-input
+              label="Título de la actividad"
+              labelPlacement="stacked"
+              [(ngModel)]="nuevaActividad.titulo"
+            ></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-textarea
+              label="Consigna para el estudiante"
+              labelPlacement="stacked"
+              rows="2"
+              [(ngModel)]="nuevaActividad.consigna"
+            ></ion-textarea>
+          </ion-item>
+          <ion-button
+            size="small"
+            shape="round"
+            color="tertiary"
+            class="ion-margin-top"
+            (click)="agregarActividad()"
+          >
+            <ion-icon slot="start" [icon]="addOutline"></ion-icon>
+            Añadir actividad
+          </ion-button>
+
+          @if (actividades.length > 0) {
+            <ion-list class="ion-margin-top">
+              @for (act of actividades; track act.id) {
+                <ion-item>
+                  <ion-label>
+                    <h3>{{ act.titulo }}</h3>
+                    <p>{{ act.consigna }}</p>
+                  </ion-label>
+                  <ion-button
+                    slot="end"
+                    size="small"
+                    fill="clear"
+                    color="danger"
+                    (click)="eliminarActividad(act.id)"
+                  >
+                    <ion-icon slot="icon-only" [icon]="trashOutline"></ion-icon>
+                  </ion-button>
+                </ion-item>
+              }
+            </ion-list>
+          }
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- 3. PESTAÑA DE FOROS -->
+    @if (pestana === 'foros') {
+      <ion-card class="tarjeta-panel">
+        <ion-card-header>
+          <ion-card-title>Nuevo tema de foro</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item>
+            <ion-select
+              label="Isla"
+              labelPlacement="stacked"
+              [(ngModel)]="islaForosId"
+              (ionChange)="cargarForos()"
+            >
+              @for (isla of islas; track isla.id) {
+                <ion-select-option [value]="isla.id">
+                  Isla {{ isla.orden }}: {{ isla.titulo }}
+                </ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+          <ion-item>
+            <ion-input
+              label="Título del foro"
+              labelPlacement="stacked"
+              [(ngModel)]="nuevoForo.titulo"
+            ></ion-input>
+          </ion-item>
+          <ion-item>
+            <ion-textarea
+              label="Consigna o pregunta de discusión"
+              labelPlacement="stacked"
+              rows="3"
+              [(ngModel)]="nuevoForo.descripcion"
+            ></ion-textarea>
+          </ion-item>
+          <ion-button
+            expand="block"
+            shape="round"
+            color="primary"
+            class="ion-margin-top"
+            (click)="crearForo()"
+          >
+            <ion-icon slot="start" [icon]="chatbubbleEllipsesOutline"></ion-icon>
+            Crear foro
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      @for (foro of foros; track foro.id) {
+        <ion-card class="tarjeta-panel">
+          <ion-card-header>
+            <div class="fila-superior">
+              <div>
+                <ion-card-subtitle>{{ foro.autorNombre }} · {{ foro.fecha }}</ion-card-subtitle>
+                <ion-card-title>{{ foro.titulo }}</ion-card-title>
+              </div>
+              <ion-button size="small" fill="clear" color="danger" (click)="eliminarForo(foro.id)">
+                <ion-icon slot="icon-only" [icon]="trashOutline"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-card-header>
+          <ion-card-content>
+            <p class="subtexto">{{ foro.descripcion }}</p>
+
+            <div class="lista-respuestas">
+              @for (msg of mensajesForo[foro.id] || []; track msg.id) {
+                <div class="respuesta-foro">
+                  <strong>{{ msg.autorNombre }}</strong>
+                  <ion-badge [color]="msg.autorRol === 'docente' ? 'tertiary' : 'medium'">
+                    {{ msg.autorRol === 'docente' ? 'Docente' : 'Estudiante' }}
+                  </ion-badge>
+                  <p>{{ msg.mensaje }}</p>
+                </div>
+              }
+            </div>
+
+            <div class="fila-respuesta">
+              <ion-input
+                label="Responder como docente"
+                labelPlacement="stacked"
+                [(ngModel)]="respuestaForo[foro.id]"
+                placeholder="Escribe una respuesta..."
+              ></ion-input>
+              <ion-button size="small" shape="round" color="primary" (click)="responderForo(foro.id)">
+                <ion-icon slot="icon-only" [icon]="sendOutline"></ion-icon>
+              </ion-button>
+            </div>
+          </ion-card-content>
+        </ion-card>
+      }
+    }
+
+    <!-- 4. PESTAÑA DE PREGUNTAS (3 TIPOS) -->
+    @if (pestana === 'preguntas') {
+      <ion-card class="tarjeta-panel">
+        <ion-card-header>
+          <ion-card-title>Agregar pregunta</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-item>
+            <ion-select
+              label="Isla"
+              labelPlacement="stacked"
+              [(ngModel)]="islaPreguntasId"
+              (ionChange)="cargarPreguntas()"
+            >
+              @for (isla of islas; track isla.id) {
+                <ion-select-option [value]="isla.id">
+                  Isla {{ isla.orden }}: {{ isla.titulo }}
+                </ion-select-option>
+              }
+            </ion-select>
+          </ion-item>
+
+          <ion-item>
+            <ion-select
+              label="Tipo de pregunta"
+              labelPlacement="stacked"
+              [(ngModel)]="nuevaPregunta.tipo"
+              (ionChange)="cambiarTipoPregunta()"
+            >
+              <ion-select-option value="opcion_multiple">Opción múltiple (A, B, C, D)</ion-select-option>
+              <ion-select-option value="verdadero_falso">Verdadero o Falso</ion-select-option>
+              <ion-select-option value="ordenar">Ordenar pasos</ion-select-option>
+            </ion-select>
+          </ion-item>
+
+          <ion-item>
+            <ion-textarea
+              label="Enunciado"
+              labelPlacement="stacked"
+              rows="2"
+              [(ngModel)]="nuevaPregunta.enunciado"
+            ></ion-textarea>
+          </ion-item>
+
+          @if (nuevaPregunta.tipo === 'opcion_multiple') {
+            <ion-item>
+              <ion-input label="Opción A" labelPlacement="stacked" [(ngModel)]="nuevaPregunta.opcionA"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Opción B" labelPlacement="stacked" [(ngModel)]="nuevaPregunta.opcionB"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Opción C" labelPlacement="stacked" [(ngModel)]="nuevaPregunta.opcionC"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Opción D" labelPlacement="stacked" [(ngModel)]="nuevaPregunta.opcionD"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-select label="Respuesta correcta" labelPlacement="stacked" [(ngModel)]="nuevaPregunta.correcta">
+                <ion-select-option value="A">Opción A</ion-select-option>
+                <ion-select-option value="B">Opción B</ion-select-option>
+                <ion-select-option value="C">Opción C</ion-select-option>
+                <ion-select-option value="D">Opción D</ion-select-option>
+              </ion-select>
+            </ion-item>
+          } @else if (nuevaPregunta.tipo === 'verdadero_falso') {
+            <ion-item>
+              <ion-select label="Respuesta correcta" labelPlacement="stacked" [(ngModel)]="nuevaPregunta.correcta">
+                <ion-select-option value="V">Verdadero</ion-select-option>
+                <ion-select-option value="F">Falso</ion-select-option>
+              </ion-select>
+            </ion-item>
+          } @else {
+            <p class="nota-campo">Escribe los pasos en su orden correcto (el paso 4 es opcional):</p>
+            <ion-item>
+              <ion-input label="Paso 1" labelPlacement="stacked" [(ngModel)]="nuevaPregunta.opcionA"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Paso 2" labelPlacement="stacked" [(ngModel)]="nuevaPregunta.opcionB"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Paso 3" labelPlacement="stacked" [(ngModel)]="nuevaPregunta.opcionC"></ion-input>
+            </ion-item>
+            <ion-item>
+              <ion-input label="Paso 4 (opcional)" labelPlacement="stacked" [(ngModel)]="nuevaPregunta.opcionD"></ion-input>
+            </ion-item>
+          }
+
+          <ion-button
+            expand="block"
+            shape="round"
+            color="success"
+            class="ion-margin-top"
+            (click)="agregarPregunta()"
+          >
+            <ion-icon slot="start" [icon]="addOutline"></ion-icon>
+            Guardar pregunta
+          </ion-button>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-card class="tarjeta-panel">
+        <ion-card-header>
+          <ion-card-title>Preguntas de esta isla ({{ preguntas.length }})</ion-card-title>
+        </ion-card-header>
+        <ion-card-content>
+          <ion-list>
+            @for (p of preguntas; track p.id) {
+              <ion-item>
+                <ion-label>
+                  <h3>{{ p.enunciado }}</h3>
+                  <p>
+                    <ion-badge color="secondary">{{ etiquetaTipo(p.tipo) }}</ion-badge>
+                    @if (p.tipo !== 'ordenar') {
+                      <span> · Correcta: {{ p.correcta }}</span>
+                    }
+                  </p>
+                </ion-label>
+                <ion-button
+                  slot="end"
+                  size="small"
+                  fill="clear"
+                  color="danger"
+                  (click)="eliminarPregunta(p.id)"
+                >
+                  <ion-icon slot="icon-only" [icon]="trashOutline"></ion-icon>
+                </ion-button>
+              </ion-item>
+            }
+          </ion-list>
+        </ion-card-content>
+      </ion-card>
+    }
+
+    <!-- 5. PESTAÑA DE NOTAS ORDENADAS -->
+    @if (pestana === 'notas') {
+      <ion-card class="tarjeta-panel">
+        <ion-card-content>
+          <ion-item lines="none">
+            <ion-select label="Ordenar estudiantes por" labelPlacement="stacked" [(ngModel)]="ordenNotas">
+              <ion-select-option value="nombre">Nombre (A - Z)</ion-select-option>
+              <ion-select-option value="mayor">Mayor promedio</ion-select-option>
+              <ion-select-option value="menor">Menor promedio</ion-select-option>
+              <ion-select-option value="avance">Mayor avance en islas</ion-select-option>
+            </ion-select>
+          </ion-item>
+        </ion-card-content>
+      </ion-card>
+
+      @for (resumen of resumenEstudiantesOrdenado; track resumen.estudiante.id) {
+        <ion-card class="tarjeta-panel tarjeta-estudiante">
+          <ion-card-header>
+            <div class="fila-superior">
+              <div>
+                <ion-card-title>{{ resumen.estudiante.nombre }}</ion-card-title>
+                <ion-card-subtitle>{{ resumen.estudiante.correo }}</ion-card-subtitle>
+              </div>
+              <div class="badges-intento">
+                <ion-badge color="secondary">
+                  {{ resumen.islasAprobadas }}/{{ islas.length }} islas
+                </ion-badge>
+                @if (resumen.promedio !== null) {
+                  <ion-badge [color]="resumen.promedio >= 7 ? 'success' : 'danger'">
+                    Promedio: {{ resumen.promedio }}/10
+                  </ion-badge>
+                } @else {
+                  <ion-badge color="medium">Sin entregas</ion-badge>
+                }
+              </div>
+            </div>
+          </ion-card-header>
+
+          <ion-card-content>
+            @if (resumen.intentos.length === 0) {
+              <p class="subtexto">Todavía no ha rendido cuestionarios.</p>
+            } @else {
+              @for (intento of resumen.intentos; track intento.id) {
+                <div class="tarjeta-intento">
+                  <div class="fila-superior">
+                    <div>
+                      <strong>Isla {{ intento.ordenIsla }}: {{ intento.tituloIsla }}</strong>
+                      <p class="subtexto">{{ intento.fecha }}</p>
+                    </div>
+                    <div class="badges-intento">
+                      <ion-badge [color]="intento.nota >= 7 ? 'success' : 'danger'">
+                        {{ intento.nota }}/10
+                      </ion-badge>
+                      @if (intento.cambiosPestana > 0) {
+                        <ion-badge color="warning">
+                          Cambios pestaña: {{ intento.cambiosPestana }}
+                        </ion-badge>
+                      }
+                    </div>
+                  </div>
+
+                  <div class="fila-edicion">
+                    <ion-input
+                      label="Nota (0-10)"
+                      labelPlacement="stacked"
+                      type="number"
+                      min="0"
+                      max="10"
+                      step="0.5"
+                      [(ngModel)]="intento.nota"
+                    ></ion-input>
+                    <ion-input
+                      label="Comentario docente"
+                      labelPlacement="stacked"
+                      placeholder="Retroalimentación"
+                      [(ngModel)]="intento.comentarioDocente"
+                    ></ion-input>
+                  </div>
+
+                  <ion-button
+                    size="small"
+                    shape="round"
+                    color="primary"
+                    (click)="guardarCalificacion(intento)"
+                  >
+                    <ion-icon slot="start" [icon]="saveOutline"></ion-icon>
+                    Guardar calificación
+                  </ion-button>
+                </div>
+              }
+            }
+          </ion-card-content>
+        </ion-card>
+      }
+    }
+  </main>
+
+  @if (pestana === 'islas') {
+    <ion-fab slot="fixed" vertical="bottom" horizontal="end">
+      <ion-fab-button color="primary" (click)="nuevaIsla()" aria-label="Crear nueva isla">
+        <ion-icon [icon]="addOutline"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  }
+</ion-content>

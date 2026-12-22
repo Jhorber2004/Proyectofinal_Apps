@@ -1,0 +1,105 @@
+.fondo-prueba {
+  --background: var(--fondo-oceano);
+}
+
+.tarjeta-prueba {
+  border-radius: 16px;
+  border: 1px solid var(--borde-suave);
+  margin: 0 0 14px;
+}
+
+.barra-control {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 6px 0;
+}
+
+.fila-tipo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.lista-reglas {
+  padding-left: 20px;
+  margin: 0 0 12px;
+
+  li {
+    margin-bottom: 8px;
+  }
+}
+
+.enunciado {
+  font-size: 1.08em;
+  line-height: 1.4;
+}
+
+.opcion {
+  --background: transparent;
+}
+
+.lista-ordenar {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-ordenar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--borde-suave);
+}
+
+.numero-orden {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  color: #ffffff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.texto-orden {
+  flex: 1;
+}
+
+.controles-orden {
+  display: flex;
+  gap: 4px;
+}
+
+.fila-puntaje {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.nota-grande {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--ion-color-primary);
+}
+
+.comentario-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-left: 4px solid var(--ion-color-primary);
+  border-radius: 8px;
+  background: rgba(15, 118, 110, 0.08);
+}
