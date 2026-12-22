@@ -1,5 +1,6 @@
 # Curso de cómo manejas la inteligencia artificial
 
+Realizado por: Jhordan Averos, Kevin Rosero, Carlos Meza, Leonel Yanza
 Aplicación educativa tipo aula virtual (prototipo) desarrollada con **Ionic + Angular + TypeScript + SQLite**, dirigida a estudiantes de bachillerato del Ecuador y sus docentes.
 
 El curso se organiza como un **mapa de islas**: cada isla representa una unidad sobre el uso responsable y práctico de agentes de inteligencia artificial (Antigravity, Codex, Claude Code, entre otros). Dentro de cada isla el contenido fluye de manera orgánica y secuencial: lectura con fuentes verificadas, videos, documentos de estudio y actividades finales.
